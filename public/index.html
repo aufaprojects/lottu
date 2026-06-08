@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lottu Tools</title>
+<style>
+/* ── Variáveis ────────────────────────────────────────────────────── */
+:root {
+  --bg:      #05050e;
+  --surf:    #0a0a18;
+  --card:    #0d0d1f;
+  --card2:   #111128;
+  --border:  rgba(255,255,255,0.06);
+  --borderh: rgba(255,255,255,0.12);
+  --p1:      #7c3aed;
+  --p2:      #a855f7;
+  --p3:      #ec4899;
+  --blue:    #6366f1;
+  --grad:    linear-gradient(135deg, #7c3aed, #a855f7, #ec4899);
+  --grad2:   linear-gradient(135deg, #6366f1, #a855f7);
+  --glow:    rgba(124,58,237,0.25);
+  --txt:     #f0f0fa;
+  --txt2:    #8585a8;
+  --txt3:    #3d3d5c;
+  --green:   #10b981;
+  --red:     #ef4444;
+  --yellow:  #f59e0b;
+  --cyan:    #06b6d4;
+  --r:       16px;
+  --r2:      10px;
+  --r3:      8px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* Orbs de fundo */
+body::before, body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: 0;
+}
+body::before {
+  width: 500px; height: 500px;
+  top: -120px; left: -100px;
+  background: rgba(124, 58, 237, 0.12);
+}
+body::after {
+  width: 400px; height: 400px;
+  bottom: -80px; right: -80px;
+  background: rgba(236, 72, 153, 0.08);
+}
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+
+/* ── Layout ──────────────────────────────────────────────────────── */
+.wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 16px 100px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Header ──────────────────────────────────────────────────────── */
+.hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 36px;
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.brand-logo {
+  width: 44px; height: 44px;
+  background: var(--grad);
+  border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; font-weight: 900; color: #fff;
+  letter-spacing: -0.03em;
+  box-shadow: 0 4px 20px rgba(124,58,237,0.45);
+  flex-shrink: 0;
+}
+
+.brand-text { display: flex; flex-direction: column; gap: 1px; }
+.brand-name {
+  font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em;
+  background: var(--grad); -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; background-clip: text;
+}
+.brand-sub {
+  font-size: .65rem; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--txt3); font-weight: 600;
+}
+
+.hdr-actions { display: flex; gap: 8px; }
+
+.ico-btn {
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--txt2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.05rem;
+  transition: all .15s;
+}
+.ico-btn:hover { border-color: var(--borderh); color: var(--txt); background: var(--card2); }
+
+/* ── Dois cards lado a lado ────────────────────────────────────────── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+@media (max-width: 620px) { .main-grid { grid-template-columns: 1fr; } }
+
+/* ── Card base ─────────────────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px;
+}
+
+.card-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.c-title {
+  font-size: .65rem; text-transform: uppercase;
+  letter-spacing: .12em; font-weight: 700; color: var(--txt3);
+}
+
+/* ── Site chips ─────────────────────────────────────────────────────── */
+.sel-all-btn {
+  font-size: .65rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--p2); background: none;
+  border: none; cursor: pointer; transition: opacity .15s;
+}
+.sel-all-btn:hover { opacity: .7; }
+
+.sites-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.site-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 11px;
+  border-radius: var(--r3);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.012);
+  cursor: pointer;
+  transition: all .15s;
+  user-select: none;
+}
+.site-chip:hover { border-color: var(--borderh); background: rgba(255,255,255,0.025); }
+.site-chip.on {
+  border-color: rgba(168,85,247,0.4);
+  background: rgba(124,58,237,0.1);
+}
+.chip-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--txt3); flex-shrink: 0; transition: all .15s;
+}
+.site-chip.on .chip-dot {
+  background: var(--p2);
+  box-shadow: 0 0 6px var(--p2);
+}
+.chip-lbl {
+  font-size: .8rem; font-weight: 500;
+  color: var(--txt2); transition: color .15s;
+}
+.site-chip.on .chip-lbl { color: var(--txt); }
+
+/* ── Accounts ──────────────────────────────────────────────────────── */
+.add-btn {
+  display: flex; align-items: center; gap: 4px;
+  font-size: .65rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--p2);
+  background: rgba(168,85,247,.1);
+  border: 1px solid rgba(168,85,247,.25);
+  border-radius: 7px; padding: 5px 10px;
+  cursor: pointer; transition: all .15s;
+}
+.add-btn:hover { background: rgba(168,85,247,.18); }
+.add-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+.acc-card {
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 12px;
+  margin-bottom: 8px;
+  background: rgba(255,255,255,0.008);
+  animation: fadeUp .2s ease;
+}
+.acc-card:last-child { margin-bottom: 0; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.acc-head {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 10px;
+}
+.acc-av {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--grad);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .72rem; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.acc-label { font-size: .8rem; font-weight: 600; color: var(--txt2); flex: 1; }
+.rm-btn {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: rgba(239,68,68,.09); border: 1px solid rgba(239,68,68,.2);
+  color: var(--red); cursor: pointer; font-size: .9rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.rm-btn:hover { background: rgba(239,68,68,.2); }
+
+.acc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+@media (max-width: 380px) { .acc-fields { grid-template-columns: 1fr; } }
+
+/* ── Inputs ────────────────────────────────────────────────────────── */
+.inp {
+  width: 100%;
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: var(--r3);
+  padding: 9px 11px;
+  color: var(--txt);
+  font-size: .85rem;
+  outline: none;
+  transition: border-color .15s;
+  -webkit-appearance: none;
+}
+.inp:focus { border-color: rgba(124,58,237,.6); box-shadow: 0 0 0 3px rgba(124,58,237,.1); }
+.inp::placeholder { color: var(--txt3); }
+
+/* ── Action bar ────────────────────────────────────────────────────── */
+.action-bar {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+}
+.summary { flex: 1; font-size: .82rem; color: var(--txt2); line-height: 1.5; }
+.summary strong { color: var(--txt); font-weight: 700; }
+.summary em { color: var(--txt3); font-style: normal; }
+
+.start-btn {
+  position: relative;
+  background: var(--grad);
+  color: #fff; border: none;
+  border-radius: 11px;
+  padding: 11px 22px;
+  font-size: .88rem; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  transition: all .2s;
+  box-shadow: 0 4px 24px rgba(124,58,237,.4);
+}
+.start-btn:hover:not(:disabled) {
+  box-shadow: 0 6px 32px rgba(124,58,237,.6);
+  transform: translateY(-1px);
+}
+.start-btn:active:not(:disabled) { transform: scale(.97); }
+.start-btn:disabled { opacity: .35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ── Progress section ──────────────────────────────────────────────── */
+.prog-wrap { display: none; }
+.prog-wrap.show { display: block; }
+
+.prog-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.prog-title {
+  font-size: .65rem; text-transform: uppercase;
+  letter-spacing: .12em; font-weight: 700; color: var(--txt3);
+}
+
+/* Stats */
+.stats-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.stat {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+}
+.stat-n {
+  font-size: 1.5rem; font-weight: 800;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.2;
+}
+.stat-n.g  { background: linear-gradient(135deg,#10b981,#06b6d4); -webkit-background-clip:text; background-clip:text; }
+.stat-n.r  { background: linear-gradient(135deg,#ef4444,#f97316); -webkit-background-clip:text; background-clip:text; }
+.stat-n.b  { background: linear-gradient(135deg,#6366f1,#a855f7); -webkit-background-clip:text; background-clip:text; }
+.stat-lbl { font-size: .62rem; text-transform: uppercase; letter-spacing: .1em; color: var(--txt3); font-weight: 600; margin-top: 3px; }
+
+/* Jobs */
+.jobs-list { display: flex; flex-direction: column; gap: 10px; }
+
+.job-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 15px;
+  transition: border-color .3s, box-shadow .3s;
+}
+.job-card.running { border-color: rgba(99,102,241,.3); box-shadow: 0 0 20px rgba(99,102,241,.05); }
+.job-card.done    { border-color: rgba(16,185,129,.3); box-shadow: 0 0 20px rgba(16,185,129,.05); }
+.job-card.fail    { border-color: rgba(239,68,68,.3);  box-shadow: 0 0 20px rgba(239,68,68,.05); }
+
+.job-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 11px;
+}
+.job-site {
+  font-size: .68rem; font-weight: 700;
+  background: rgba(99,102,241,.12);
+  border: 1px solid rgba(99,102,241,.25);
+  color: #818cf8; border-radius: 6px; padding: 3px 8px;
+}
+.job-who { font-size: .82rem; color: var(--txt2); font-weight: 500; }
+.job-badge {
+  margin-left: auto; font-size: .62rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .07em;
+  padding: 3px 9px; border-radius: 6px;
+}
+.job-badge.wait { color: var(--txt3); background: rgba(255,255,255,.03); }
+.job-badge.run  { color: #818cf8; background: rgba(99,102,241,.12); }
+.job-badge.ok   { color: var(--green); background: rgba(16,185,129,.12); }
+.job-badge.err  { color: var(--red); background: rgba(239,68,68,.12); }
+
+/* Steps */
+.steps {
+  display: flex; align-items: center; gap: 5px;
+  margin-bottom: 10px; flex-wrap: wrap;
+}
+.stp {
+  display: flex; align-items: center; gap: 5px;
+  font-size: .68rem; font-weight: 600; color: var(--txt3);
+  padding: 4px 9px; border-radius: 6px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid transparent;
+  transition: all .2s;
+}
+.stp-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--txt3); transition: all .2s;
+}
+.stp.active {
+  color: #818cf8;
+  border-color: rgba(99,102,241,.3);
+  background: rgba(99,102,241,.08);
+}
+.stp.active .stp-dot {
+  background: var(--blue);
+  box-shadow: 0 0 6px var(--blue);
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+.stp.ok { color: var(--green); border-color: rgba(16,185,129,.25); background: rgba(16,185,129,.07); }
+.stp.ok .stp-dot { background: var(--green); }
+.stp.err { color: var(--red); border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.07); }
+.stp.err .stp-dot { background: var(--red); }
+.stp-sep { width: 14px; height: 1px; background: var(--border); flex-shrink: 0; }
+
+/* Log */
+.job-log {
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: var(--r3);
+  padding: 8px 10px;
+  font-size: .73rem; line-height: 1.8;
+  max-height: 88px; overflow-y: auto;
+}
+.ll { display: flex; gap: 6px; align-items: flex-start; }
+.ll.info { color: #60a5fa; }
+.ll.ok   { color: var(--green); }
+.ll.err  { color: var(--red); }
+.ll.warn { color: var(--yellow); }
+.ll-ico  { flex-shrink: 0; width: 12px; font-style: normal; margin-top: 1px; }
+
+/* ── Modal ─────────────────────────────────────────────────────────── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 16px 20px;
+}
+.overlay.hide { display: none; }
+
+.modal {
+  background: var(--card2);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 20px;
+  padding: 24px;
+  width: 100%; max-width: 420px;
+  animation: slideUp .22s cubic-bezier(.34,1.4,.64,1);
+  box-shadow: 0 -4px 60px rgba(0,0,0,.6);
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.modal-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 22px;
+}
+.modal-ttl {
+  font-size: 1rem; font-weight: 700;
+  background: var(--grad); -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; background-clip: text;
+}
+.modal-x {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border); color: var(--txt2);
+  cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.modal-x:hover { background: rgba(255,255,255,.1); color: var(--txt); }
+
+.fld { margin-bottom: 14px; }
+.fld label {
+  display: block; font-size: .65rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+  color: var(--txt3); margin-bottom: 6px;
+}
+
+.div { height: 1px; background: var(--border); margin: 16px 0; }
+
+.save-btn {
+  width: 100%; background: var(--grad); color: #fff;
+  border: none; border-radius: 11px; padding: 12px;
+  font-size: .9rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 20px rgba(124,58,237,.35);
+  transition: all .15s; margin-top: 4px;
+}
+.save-btn:hover { box-shadow: 0 6px 28px rgba(124,58,237,.55); transform: translateY(-1px); }
+
+/* ── Toast ─────────────────────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--card2); border: 1px solid rgba(16,185,129,.35);
+  color: var(--green); border-radius: 10px; padding: 10px 20px;
+  font-size: .82rem; font-weight: 600;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  transition: transform .3s cubic-bezier(.34,1.4,.64,1), opacity .3s;
+  opacity: 0; z-index: 300; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="hdr">
+    <div class="brand">
+      <div class="brand-logo">LT</div>
+      <div class="brand-text">
+        <div class="brand-name">Lottu Tools</div>
+        <div class="brand-sub">Multi Cadastro</div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="ico-btn" onclick="openSettings()" title="Configurações">⚙</button>
+    </div>
+  </div>
+
+  <!-- Sites + Contas -->
+  <div class="main-grid">
+
+    <!-- Sites -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="c-title">Sites</div>
+        <button class="sel-all-btn" id="selAllBtn" onclick="toggleAll()">Todos</button>
+      </div>
+      <div class="sites-grid" id="sitesGrid"></div>
+    </div>
+
+    <!-- Contas -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="c-title">Contas</div>
+        <button class="add-btn" id="addBtn" onclick="addAcc()">＋ Adicionar</button>
+      </div>
+      <div id="accList"></div>
+    </div>
+
+  </div>
+
+  <!-- Barra de ação -->
+  <div class="action-bar">
+    <div class="summary" id="summary"><em>Selecione os sites e preencha os dados</em></div>
+    <button class="start-btn" id="startBtn" onclick="startAll()" disabled>▶ Iniciar</button>
+  </div>
+
+  <!-- Progresso -->
+  <div class="prog-wrap" id="progWrap">
+    <div class="prog-hdr">
+      <div class="prog-title">Progresso</div>
+    </div>
+    <div class="stats-row" id="statsRow"></div>
+    <div class="jobs-list" id="jobsList"></div>
+  </div>
+
+</div>
+
+<!-- Settings modal -->
+<div class="overlay hide" id="overlay" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-ttl">Configurações</div>
+      <button class="modal-x" onclick="closeSettings()">×</button>
+    </div>
+    <div class="fld">
+      <label>2Captcha API Key</label>
+      <input class="inp" id="cfgKey" type="text" placeholder="Sua chave" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="div"></div>
+    <div class="fld">
+      <label>Turnstile Site Key</label>
+      <input class="inp" id="cfgTsKey" type="text" placeholder="0x4AAAA…">
+    </div>
+    <button class="save-btn" onclick="saveSettings()">Salvar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Config ──────────────────────────────────────────────────────────────────
+const CFG = {
+  get key()    { return localStorage.getItem('lk')  || 'a88aa8542198b0f0ae56511cb0ea8ea4'; },
+  set key(v)   { localStorage.setItem('lk', v); },
+  get tsKey()  { return localStorage.getItem('tsk') || '0x4AAAAAABrUk6T-ECFAP_xA'; },
+  set tsKey(v) { localStorage.setItem('tsk', v); },
+};
+
+// ─── Sites ───────────────────────────────────────────────────────────────────
+const SITES = [
+  'bianquinha', 'sequela', 'cerol', 'luqueta',
+  'steluto',    'maumau',  'racha', 'buxexa',  'zezi',
+];
+
+let selected = new Set();
+
+function renderSites() {
+  const g = document.getElementById('sitesGrid');
+  g.innerHTML = '';
+  for (const s of SITES) {
+    const on = selected.has(s);
+    const chip = document.createElement('div');
+    chip.className = 'site-chip' + (on ? ' on' : '');
+    chip.innerHTML = `<div class="chip-dot"></div><span class="chip-lbl">${s}</span>`;
+    chip.onclick = () => {
+      on ? selected.delete(s) : selected.add(s);
+      renderSites();
+      updateSummary();
+    };
+    g.appendChild(chip);
+  }
+  document.getElementById('selAllBtn').textContent =
+    selected.size === SITES.length ? 'Nenhum' : 'Todos';
+}
+
+function toggleAll() {
+  if (selected.size === SITES.length) selected.clear();
+  else SITES.forEach(s => selected.add(s));
+  renderSites();
+  updateSummary();
+}
+
+// ─── Contas ──────────────────────────────────────────────────────────────────
+let accounts = [];
+let accSeq   = 0;
+
+function addAcc() {
+  if (accounts.length >= 3) return;
+  accSeq++;
+  accounts.push({ id: accSeq, name: '', cpf: '' });
+  renderAccs();
+  updateSummary();
+}
+
+function removeAcc(id) {
+  if (accounts.length <= 1) return;
+  accounts = accounts.filter(a => a.id !== id);
+  renderAccs();
+  updateSummary();
+}
+
+function renderAccs() {
+  const list = document.getElementById('accList');
+  list.innerHTML = '';
+
+  accounts.forEach((acc, idx) => {
+    const card = document.createElement('div');
+    card.className = 'acc-card';
+
+    const head = document.createElement('div');
+    head.className = 'acc-head';
+
+    const av = document.createElement('div');
+    av.className = 'acc-av';
+    av.textContent = idx + 1;
+
+    const lbl = document.createElement('div');
+    lbl.className = 'acc-label';
+    lbl.textContent = `Conta ${idx + 1}`;
+
+    head.appendChild(av);
+    head.appendChild(lbl);
+
+    if (accounts.length > 1) {
+      const rm = document.createElement('button');
+      rm.className = 'rm-btn';
+      rm.textContent = '×';
+      rm.onclick = () => removeAcc(acc.id);
+      head.appendChild(rm);
+    }
+
+    const fields = document.createElement('div');
+    fields.className = 'acc-fields';
+
+    const nameInp = document.createElement('input');
+    nameInp.className = 'inp';
+    nameInp.placeholder = 'Nome completo';
+    nameInp.value = acc.name;
+    nameInp.autocomplete = 'off';
+    nameInp.addEventListener('input', e => { acc.name = e.target.value.trim(); updateSummary(); });
+
+    const cpfInp = document.createElement('input');
+    cpfInp.className = 'inp';
+    cpfInp.placeholder = '000.000.000-00';
+    cpfInp.value = acc.cpf;
+    cpfInp.maxLength = 14;
+    cpfInp.inputMode = 'numeric';
+    cpfInp.addEventListener('input', function () {
+      let v = this.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 9)      v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+      else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+      else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+      this.value = v;
+      acc.cpf = v;
+      updateSummary();
+    });
+
+    fields.appendChild(nameInp);
+    fields.appendChild(cpfInp);
+    card.appendChild(head);
+    card.appendChild(fields);
+    list.appendChild(card);
+  });
+
+  document.getElementById('addBtn').disabled = accounts.length >= 3;
+}
+
+// ─── Summary ─────────────────────────────────────────────────────────────────
+function countValid() {
+  return accounts.filter(a => a.name && a.cpf.replace(/\D/g,'').length === 11).length;
+}
+
+function updateSummary() {
+  const sites = selected.size;
+  const valid = countValid();
+  const total = sites * valid;
+  const btn   = document.getElementById('startBtn');
+  const sum   = document.getElementById('summary');
+
+  if (sites === 0 || valid === 0) {
+    sum.innerHTML = '<em>Selecione os sites e preencha os dados</em>';
+    btn.disabled = true;
+    return;
+  }
+
+  sum.innerHTML =
+    `<strong>${sites}</strong> site${sites > 1 ? 's' : ''} &nbsp;×&nbsp; ` +
+    `<strong>${valid}</strong> conta${valid > 1 ? 's' : ''} &nbsp;=&nbsp; ` +
+    `<strong>${total}</strong> cadastro${total > 1 ? 's' : ''}`;
+  btn.disabled = false;
+}
+
+// ─── Stats ────────────────────────────────────────────────────────────────────
+let stats  = { total: 0, running: 0, done: 0, fail: 0 };
+const jobMap = {};
+
+function renderStats() {
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat">
+      <div class="stat-n">${stats.total}</div>
+      <div class="stat-lbl">Total</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n b">${stats.running}</div>
+      <div class="stat-lbl">Em andamento</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n g">${stats.done}</div>
+      <div class="stat-lbl">Sucesso</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n r">${stats.fail}</div>
+      <div class="stat-lbl">Erro</div>
+    </div>
+  `;
+}
+
+// ─── Job card ─────────────────────────────────────────────────────────────────
+const STEP_NAMES = ['Tokens', 'Captcha', 'Registro'];
+const LOG_ICO    = { info: '›', ok: '✓', err: '✗', warn: '!' };
+
+function createJobCard(id, task) {
+  const card = document.createElement('div');
+  card.className = 'job-card';
+  card.id = `jc-${id}`;
+  card.innerHTML = `
+    <div class="job-meta">
+      <div class="job-site">${task.subdomain.replace('lottu-','')}</div>
+      <div class="job-who">${task.name}</div>
+      <div class="job-badge wait" id="jb-${id}">Aguardando</div>
+    </div>
+    <div class="steps" id="js-${id}">
+      ${STEP_NAMES.map((n, i) => `
+        ${i > 0 ? '<div class="stp-sep"></div>' : ''}
+        <div class="stp" id="stp-${id}-${i+1}">
+          <div class="stp-dot"></div>${n}
+        </div>
+      `).join('')}
+    </div>
+    <div class="job-log" id="jl-${id}"></div>
+  `;
+  document.getElementById('jobsList').appendChild(card);
+}
+
+function addLog(id, level, msg) {
+  const el = document.getElementById(`jl-${id}`);
+  if (!el) return;
+  const line = document.createElement('div');
+  line.className = `ll ${level}`;
+  line.innerHTML = `<i class="ll-ico">${LOG_ICO[level] || '›'}</i><span>${msg}</span>`;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+function setStep(id, n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById(`stp-${id}-${i}`);
+    if (!el) continue;
+    el.className = 'stp' + (i < n ? ' ok' : i === n ? ' active' : '');
+  }
+}
+
+function setJobDone(id, success) {
+  const card  = document.getElementById(`jc-${id}`);
+  const badge = document.getElementById(`jb-${id}`);
+  if (card)  card.classList.add(success ? 'done' : 'fail');
+  if (badge) { badge.textContent = success ? 'Sucesso' : 'Erro'; badge.className = `job-badge ${success ? 'ok' : 'err'}`; }
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById(`stp-${id}-${i}`);
+    if (!el) continue;
+    const c = el.className;
+    if (success)                el.className = 'stp ok';
+    else if (c.includes('active')) el.className = 'stp err';
+    else if (!c.includes('ok'))    el.className = 'stp';
+  }
+}
+
+// ─── Start ────────────────────────────────────────────────────────────────────
+async function startAll() {
+  const tasks = [];
+  for (const s of selected) {
+    for (const acc of accounts) {
+      if (!acc.name || acc.cpf.replace(/\D/g,'').length !== 11) continue;
+      tasks.push({
+        siteUrl:   `https://lottu-${s}.gorjeta.net/publico`,
+        subdomain: `lottu-${s}`,
+        name:      acc.name,
+        cpf:       acc.cpf,
+      });
+    }
+  }
+  if (!tasks.length) return;
+
+  document.getElementById('jobsList').innerHTML = '';
+  stats = { total: tasks.length, running: tasks.length, done: 0, fail: 0 };
+  renderStats();
+  document.getElementById('progWrap').classList.add('show');
+
+  const btn = document.getElementById('startBtn');
+  btn.disabled     = true;
+  btn.textContent  = '⏳ Rodando…';
+
+  try {
+    const res  = await fetch('/api/start', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ tasks, captchaKey: CFG.key }),
+    });
+    const data = await res.json();
+    if (!data.ids) throw new Error(data.error || 'Erro ao iniciar');
+
+    data.ids.forEach((id, i) => {
+      createJobCard(id, tasks[i]);
+      listenJob(id);
+    });
+  } catch (e) {
+    showToast('Erro: ' + e.message, true);
+    btn.disabled    = false;
+    btn.textContent = '▶ Iniciar';
+  }
+}
+
+function listenJob(id) {
+  const badge = document.getElementById(`jb-${id}`);
+  if (badge) { badge.textContent = 'Rodando'; badge.className = 'job-badge run'; }
+  document.getElementById(`jc-${id}`)?.classList.add('running');
+
+  const es = new EventSource(`/api/stream/${id}`);
+
+  es.onmessage = e => {
+    const ev = JSON.parse(e.data);
+    if      (ev.type === 'log')   addLog(id, ev.level, ev.msg);
+    else if (ev.type === 'step')  setStep(id, ev.n);
+    else if (ev.type === 'done')  {
+      setJobDone(id, true);
+      stats.running--; stats.done++;
+      renderStats(); checkAllFinished(); es.close();
+    } else if (ev.type === 'error') {
+      addLog(id, 'err', ev.msg);
+      setJobDone(id, false);
+      stats.running--; stats.fail++;
+      renderStats(); checkAllFinished(); es.close();
+    }
+  };
+
+  es.onerror = () => { if (es.readyState !== EventSource.CLOSED) es.close(); };
+}
+
+function checkAllFinished() {
+  if (stats.running > 0) return;
+  const btn = document.getElementById('startBtn');
+  btn.disabled    = false;
+  btn.textContent = '▶ Iniciar novamente';
+  if (stats.fail === 0) showToast(`✓ ${stats.done} cadastro${stats.done > 1 ? 's' : ''} concluído${stats.done > 1 ? 's' : ''} com sucesso!`);
+}
+
+// ─── Settings ─────────────────────────────────────────────────────────────────
+function openSettings() {
+  document.getElementById('cfgKey').value   = CFG.key;
+  document.getElementById('cfgTsKey').value = CFG.tsKey;
+  document.getElementById('overlay').classList.remove('hide');
+}
+function closeSettings() { document.getElementById('overlay').classList.add('hide'); }
+function saveSettings() {
+  const k  = document.getElementById('cfgKey').value.trim();
+  const ts = document.getElementById('cfgTsKey').value.trim();
+  if (k)  CFG.key   = k;
+  if (ts) CFG.tsKey = ts;
+  closeSettings();
+  showToast('Configurações salvas');
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = isErr ? 'rgba(239,68,68,.35)' : 'rgba(16,185,129,.35)';
+  t.style.color       = isErr ? 'var(--red)' : 'var(--green)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+renderSites();
+addAcc();
+updateSummary();
+</script>
+</body>
+</html>
