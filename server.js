@@ -9,6 +9,15 @@ const fetch    = rawFetch.default || rawFetch;
 
 const { HttpsProxyAgent } = require('https-proxy-agent');
 
+// ─── Fetch com timeout via AbortController ───────────────────────────────────
+function timedFetch(url, opts = {}, ms = 15000) {
+    const ctrl = new AbortController();
+    const id   = setTimeout(() => ctrl.abort(), ms);
+    const { timeout: _, ...rest } = opts; // remove a opção timeout antiga se existir
+    return fetch(url, { ...rest, signal: ctrl.signal })
+        .finally(() => clearTimeout(id));
+}
+
 // ─── App ────────────────────────────────────────────────────────────────────
 const app = express();
 app.use(express.json());
@@ -162,11 +171,10 @@ async function fetchTokens(base, siteUrl, subdomain, port, log) {
     // ── Step 1: GET /api/security/csrf ──────────────────────────────────
     try {
         const { agent } = makeAgent(port);
-        const r = await fetch(`${base}/api/security/csrf`, {
+        const r = await timedFetch(`${base}/api/security/csrf`, {
             agent,
             headers: { ...baseHdrs },
-            timeout: 12000,
-        });
+        }, 12000);
         const body = await r.text();
 
         // Pegar cookie de sessão para usar nas próximas chamadas
@@ -195,11 +203,10 @@ async function fetchTokens(base, siteUrl, subdomain, port, log) {
         if (csrf) hdrs2['x-csrf'] = csrf;
 
         const { agent } = makeAgent(port);
-        const r = await fetch(`${base}/api/bootstrap`, {
+        const r = await timedFetch(`${base}/api/bootstrap`, {
             agent,
             headers: hdrs2,
-            timeout: 12000,
-        });
+        }, 12000);
         const body = await r.text();
 
         let json;
@@ -276,13 +283,12 @@ async function runJob(id, task, captchaKey) {
         if (csrf)          cookieParts.push(`csrf=${csrf}`);
         if (cookieParts.length) headers['cookie'] = cookieParts.join('; ');
 
-        const regRes = await fetch(`${base}/api/public/register`, {
+        const regRes = await timedFetch(`${base}/api/public/register`, {
             method:  'POST',
             headers,
             body:    JSON.stringify({ name, credential: cpf }),
             agent,
-            timeout: 20000,
-        });
+        }, 20000);
 
         const text = await regRes.text();
         let data;
@@ -339,15 +345,14 @@ app.get('/api/debug', async (req, res) => {
 
     try {
         const { agent, port } = makeAgent();
-        const r = await fetch(url, {
+        const r = await timedFetch(url, {
             agent,
             headers: {
                 'user-agent':      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
                 'accept':          'text/html,application/xhtml+xml,*/*;q=0.8',
                 'accept-language': 'pt-BR,pt;q=0.9',
             },
-            timeout: 20000,
-        });
+        }, 20000);
 
         const html    = await r.text();
         const hdrs    = flatHeaders(r);
@@ -413,11 +418,10 @@ app.get('/api/debug-js', async (req, res) => {
     try {
         // 1. Get HTML to extract script URLs
         const { agent: a0, port } = makeAgent();
-        const r0 = await fetch(pageUrl, {
+        const r0 = await timedFetch(pageUrl, {
             agent: a0,
             headers: { 'user-agent': UA, 'accept': 'text/html' },
-            timeout: 20000,
-        });
+        }, 20000);
         const html = await r0.text();
 
         // Extract all JS chunk URLs (strip query params for canonical URL)
@@ -430,11 +434,10 @@ app.get('/api/debug-js', async (req, res) => {
         const results = await Promise.all(chunkUrls.map(async (url) => {
             try {
                 const { agent } = makeAgent(port);
-                const r = await fetch(url, {
+                const r = await timedFetch(url, {
                     agent,
                     headers: { 'user-agent': UA },
-                    timeout: 15000,
-                });
+                }, 15000);
                 if (!r.ok) return { url, error: `HTTP ${r.status}` };
                 const code = await r.text();
                 const filename = url.split('/').pop();
